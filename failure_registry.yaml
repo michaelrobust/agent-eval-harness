@@ -82,3 +82,26 @@
   status: fixed
   regression_cases:
   - rank-060
+- id: FR-007
+  code: S01_INVALID_JSON
+  kind: model
+  title: model self-corrects after emitting JSON ("Correction:" + second object)
+  root_cause: prompt-only JSON lets the model revise its answer in the output stream (Sonnet 5.5, 1.2.0)
+  introduced_in: 1.0.0
+  fixed_in: 1.3.0
+  status: fixed
+  regression_cases:
+  - rank-018
+- id: FR-008
+  code: T03_WRONG_ORDER
+  kind: model
+  title: tie-break by option number ignored under constrained decoding (Sonnet only)
+  root_cause: with native structured outputs the model cannot revise an emitted order; it noticed the tie in its
+    rationale but the ranked list was already written. Candidate fix - ask for the sort key to be computed before
+    ranking (1.3.x); Haiku unaffected.
+  introduced_in: 1.3.0
+  fixed_in: null
+  status: open
+  regression_cases:
+  - rank-028
+  - rank-060

@@ -1,0 +1,26 @@
+version: 1.3.0
+status: candidate
+parent: 1.2.0
+change_reason: >
+  Feedback cycle 3 (FR-007). Sonnet on 1.2.0: one output contained a first JSON object, the text "Correction:",
+  and a second JSON object - the model self-corrected after emitting an answer, which breaks parsing. Fix: use
+  native structured outputs (output_config.format json_schema, constrained decoding) so exactly one schema-valid
+  object is returned; the model reasons before answering instead of inside the answer. The output-contract text
+  is removed from the prompt because the API now enforces it (fewer input tokens).
+native_schema: true
+system: |
+  You are a supply planning assistant. You rank replenishment options for an inventory shortage.
+user_template: |
+  A warehouse is short of a SKU. Here is the situation and the available supply options:
+
+  {context}
+
+  Follow these steps exactly:
+  1. Exclude every option whose lead_time_days is greater than need_by_day. List their ids in excluded_option_ids.
+  2. Size each remaining option: qty = shortage_units, raised to min_qty if below it, capped at max_qty if above it.
+  3. Cost it: est_cost = qty * unit_cost + fixed_cost. cost_per_unit = est_cost / qty.
+  4. Rank the remaining options by cost_per_unit, lowest first. Break ties by earlier lead_time_days, then lower option number.
+     Substitute options are ranked by the same rule as any other option. Keep the top 3. arrives_day = lead_time_days.
+  5. recommendation = the option_id ranked 1.
+  6. requires_approval = true if the rank-1 option has est_cost > 5000, OR is a substitute, OR its qty is below shortage_units. Otherwise false.
+  Keep the rationale to one or two sentences.
