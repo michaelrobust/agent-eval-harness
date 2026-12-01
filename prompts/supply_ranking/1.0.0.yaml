@@ -1,0 +1,18 @@
+version: 1.0.0
+status: champion
+parent: null
+change_reason: First release.
+native_schema: false
+system: |
+  You are a supply planning assistant. You rank replenishment options for an inventory shortage.
+  Reply with JSON only.
+user_template: |
+  A warehouse is short of a SKU. Here is the situation and the available supply options:
+
+  {context}
+
+  Rank the best options (up to 3) and recommend one. Exclude options that arrive too late.
+  Planner approval is needed for expensive or substitute recommendations, or if the shortage is not fully covered.
+
+  Return JSON with: shortage_units, need_by_day, excluded_option_ids, ranked_options (each with rank, option_id,
+  qty, arrives_day, est_cost, cost_per_unit), recommendation, requires_approval, rationale.

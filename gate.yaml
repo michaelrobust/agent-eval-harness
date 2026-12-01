@@ -1,0 +1,7 @@
+# Promotion gate: a candidate prompt/model is promoted only if all checks pass.
+absolute_floors:
+  schema_compliance: 0.90
+  contract_compliance: 0.90
+no_regression: [schema_compliance, contract_compliance, task_accuracy]
+max_regression: 0.02        # 2 percentage points
+max_cost_increase: 0.50     # +50% cost per run vs champion
