@@ -23,7 +23,7 @@ def main() -> int:
     r.add_argument("--task", default="supply_ranking")
     r.add_argument("--prompt", required=True)
     r.add_argument("--model", default="claude-haiku-5-5")
-    r.add_argument("--dataset", default="golden_v1")
+    r.add_argument("--dataset", default="golden_v1.1")
     r.add_argument("--mode", default="replay", choices=["replay", "record", "cache"])
     r.add_argument("--workers", type=int, default=6)
     rv = sub.add_parser("review")
@@ -36,8 +36,8 @@ def main() -> int:
 
     if a.cmd == "dataset":
         cases = supply_ranking.generate(60, seed=5)
-        supply_ranking.save_dataset(core.dataset_path("supply_ranking", "golden_v1"), cases)
-        print(f"golden_v1: {len(cases)} cases")
+        supply_ranking.save_dataset(core.dataset_path("supply_ranking", "golden_v1.1"), cases)
+        print(f"golden_v1.1: {len(cases)} cases")
         return 0
     if a.cmd == "run":
         run_id, m = core.run_suite(a.task, a.prompt, a.model, a.dataset, a.mode, a.workers)

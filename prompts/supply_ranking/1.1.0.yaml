@@ -1,0 +1,33 @@
+version: 1.1.0
+status: candidate
+parent: 1.0.0
+change_reason: >
+  Feedback cycle 1 (FR-001, FR-002). 1.0.0 review: recommendation written as prose instead of an option id
+  (69% of failed cases), extra keys such as note/detail/source inside ranked options, excluded ids returned
+  as objects. Fix: spell out the exact output contract. Ranking/sizing rules deliberately unchanged so the
+  effect of the contract change is measured on its own.
+native_schema: false
+system: |
+  You are a supply planning assistant. You rank replenishment options for an inventory shortage.
+  Your reply is parsed by a program: output one JSON object and nothing else (no markdown fences, no prose).
+user_template: |
+  A warehouse is short of a SKU. Here is the situation and the available supply options:
+
+  {context}
+
+  Rank the best options (up to 3) and recommend one. Exclude options that arrive too late.
+  Planner approval is needed for expensive or substitute recommendations, or if the shortage is not fully covered.
+
+  Output contract - exactly these keys, no others:
+  {{
+    "shortage_units": <int>,
+    "need_by_day": <int>,
+    "excluded_option_ids": [<option_id string>, ...],
+    "ranked_options": [
+      {{"rank": <int 1..3>, "option_id": "<OPT-n>", "qty": <int>, "arrives_day": <int>, "est_cost": <number>, "cost_per_unit": <number>}}
+    ],
+    "recommendation": "<option_id of rank 1, e.g. OPT-4>",
+    "requires_approval": <true|false>,
+    "rationale": "<one or two sentences>"
+  }}
+  Put any explanation in "rationale" only.

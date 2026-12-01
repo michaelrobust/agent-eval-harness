@@ -1,0 +1,84 @@
+- id: FR-001
+  code: C02_UNKNOWN_OPTION_ID
+  kind: model
+  title: recommendation returned as prose instead of an option id
+  root_cause: output contract did not say recommendation must be the rank-1 option_id
+  introduced_in: 1.0.0
+  fixed_in: 1.1.0
+  status: fixed
+  regression_cases:
+  - rank-002
+  - rank-003
+  - rank-005
+  - rank-006
+  - rank-008
+- id: FR-002
+  code: S03_EXTRA_FIELD
+  kind: model
+  title: extra keys (note/detail/source) inside ranked options
+  root_cause: no closed key list in the prompt
+  introduced_in: 1.0.0
+  fixed_in: 1.1.0
+  status: fixed
+  regression_cases:
+  - rank-017
+  - rank-025
+  - rank-026
+  - rank-033
+  - rank-037
+  - rank-044
+  - rank-046
+  - rank-050
+  - rank-053
+- id: FR-003
+  code: T03_WRONG_ORDER
+  kind: model
+  title: options ranked by an unstated preference (same SKU / speed) instead of cost
+  root_cause: ambiguous ranking instruction ('best'); ranking key and tie-break not defined
+  introduced_in: 1.0.0
+  fixed_in: 1.2.0
+  status: fixed
+  regression_cases:
+  - rank-001
+  - rank-007
+  - rank-013
+  - rank-015
+  - rank-018
+- id: FR-004
+  code: T06_WRONG_APPROVAL
+  kind: model
+  title: approval flag inconsistent with policy
+  root_cause: approval rule given as vague prose ('expensive')
+  introduced_in: 1.0.0
+  fixed_in: 1.2.0
+  status: fixed
+  regression_cases:
+  - rank-001
+  - rank-007
+  - rank-015
+  - rank-018
+  - rank-026
+- id: FR-005
+  code: T04_WRONG_QTY
+  kind: model
+  title: MOQ / max qty not applied when sizing
+  root_cause: sizing rule not stated
+  introduced_in: 1.0.0
+  fixed_in: 1.2.0
+  status: fixed
+  regression_cases:
+  - rank-021
+  - rank-025
+  - rank-031
+  - rank-033
+  - rank-036
+- id: FR-006
+  code: T03_WRONG_ORDER
+  kind: harness
+  title: reference answer broke ties lexicographically (OPT-10 < OPT-3)
+  root_cause: grader sorted option ids as strings; prompt says numeric
+  introduced_in: golden_v1
+  fixed_in: golden_v1.1
+  status: fixed
+  regression_cases:
+  - rank-060

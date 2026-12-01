@@ -79,7 +79,7 @@ def reference(ctx: dict) -> dict:
         cost = round(qty * o["unit_cost"] + o["fixed_cost"], 2)
         rows.append({"option_id": o["option_id"], "qty": qty, "arrives_day": o["lead_time_days"],
                      "est_cost": cost, "cost_per_unit": round(cost / qty, 4), "substitute": o["substitute"]})
-    rows.sort(key=lambda r: (r["cost_per_unit"], r["arrives_day"], r["option_id"]))
+    rows.sort(key=lambda r: (r["cost_per_unit"], r["arrives_day"], int(r["option_id"].split("-")[1])))  # numeric id tie-break
     top = rows[:3]
     for i, r in enumerate(top, start=1):
         r["rank"] = i

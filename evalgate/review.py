@@ -51,6 +51,10 @@ def review_markdown(run_id: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _semver(v: str) -> tuple[int, ...]:
+    return tuple(int(x) for x in v.split("."))
+
+
 def load_registry() -> list[dict]:
     return yaml.safe_load(REGISTRY.read_text()) or [] if REGISTRY.exists() else []
 
@@ -77,8 +81,10 @@ def gate(candidate_run: str, champion_run: str | None) -> tuple[bool, list[str]]
                 reasons.append(f"cost per run +{inc:.0%} > allowed +{lim:.0%}")
     # registry: every known failure mode has regression cases that must stay fixed
     by_case = {r["case_id"]: r for r in cand_rows}
+    cand_ver = _semver(cand["prompt_version"])
     for entry in load_registry():
-        if entry.get("status") != "fixed":
+        # only model failure modes already fixed at or before this prompt version are enforced
+        if entry.get("status") != "fixed" or entry.get("kind") != "model" or cand_ver < _semver(entry["fixed_in"]):
             continue
         for cid in entry.get("regression_cases", []):
             r = by_case.get(cid)
