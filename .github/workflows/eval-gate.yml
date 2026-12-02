@@ -1,23 +1,17 @@
 name: eval-gate
-on: [pull_request]
+on: [push, pull_request]
 jobs:
   gate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: { path: agent-eval-harness }
-      - uses: actions/checkout@v4
-        with: { repository: "${{ github.repository_owner }}/supply-exception-agent", path: supply-exception-agent }
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - name: Install
-        working-directory: agent-eval-harness
-        run: pip install anthropic pydantic pyyaml pytest -e ../supply-exception-agent
+        run: pip install -r requirements.txt
       - name: Unit + replay tests
-        working-directory: agent-eval-harness
         run: python -m pytest -q tests
       - name: Replay candidate vs champion and gate
-        working-directory: agent-eval-harness
         env: { CANDIDATE: "${{ vars.CANDIDATE_PROMPT || '1.3.0' }}", CHAMPION: "1.3.0" }
         run: |
           champ=$(python -m evalgate run --prompt $CHAMPION --model claude-haiku-5-5 --mode replay | head -1)

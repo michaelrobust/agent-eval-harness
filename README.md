@@ -5,7 +5,7 @@ A small, opinionated harness for shipping prompt and model changes safely:
 clustered review queue -> failure-mode registry -> CI promotion gate.**
 
 The bundled task (`supply_ranking`) is a multi-step reasoning step from the
-[supply-exception-agent](../supply-exception-agent): given a shortage and a list of supply options, the
+[supply-exception-agent](https://github.com/michaelrobust/supply-exception-agent): given a shortage and a list of supply options, the
 model must exclude late options, size each option (MOQ / max qty), cost it, rank by cost per unit,
 recommend one and set the approval flag - as structured JSON. Every answer is checked against a
 deterministic reference, so there is no LLM-as-judge noise.
@@ -65,7 +65,7 @@ every pull request (`.github/workflows/eval-gate.yml`).
 ## Run it
 
 ```bash
-make setup                 # venv + deps (installs ../supply-exception-agent)
+make setup                 # venv + deps (installs supply-exception-agent from GitHub)
 make test                  # evaluator, gate and replay tests
 make demo                  # replay the champion release - free, no API key
 make review RUN=<run_id>   # clustered review queue
@@ -80,3 +80,15 @@ make report                # rebuild RESULTS.md from traces.db
 - The local MLX provider (Qwen3-8B 4-bit via mlx-lm) is included but was not benchmarked end to end.
 - No LangSmith dependency: traces live in SQLite so the harness runs offline and in CI; exporting to an
   observability backend is a thin adapter on `results`.
+
+## Related projects
+
+One principle across all four: the LLM turns unstructured input (emails, questions, sales notes) into
+typed, validated structure; solvers and ML models compute the numbers; deterministic evals decide what ships.
+
+- [supply-exception-agent](https://github.com/michaelrobust/supply-exception-agent) - tool-using agent: supplier emails -> approval-ready PO/TO plans (OR-Tools MILP)
+- [agent-eval-harness](https://github.com/michaelrobust/agent-eval-harness) - versioned prompts, golden sets, failure registry and CI promotion gate
+- [demand-forecast-sop](https://github.com/michaelrobust/demand-forecast-sop) - quantile demand forecasting with LLM-structured sales intelligence
+- [whatif-planner](https://github.com/michaelrobust/whatif-planner) - natural-language what-if scenarios on a production & distribution LP
+
+License: MIT
